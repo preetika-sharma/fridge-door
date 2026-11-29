@@ -26,19 +26,8 @@
           background-color: #121214;
         }
       }
-      /*
-       * Pin the page to the visible screen instead of sizing it by height. iOS browsers keep fixed elements
-       * above their own toolbars (Chrome's bottom bar included), whereas 100%, 100dvh and innerHeight can
-       * all count the space underneath them and push the tab bar out of view.
-       * Body scrolling is off; screens scroll inside <ScrollView>.
-       */
+      /* Disable body scrolling; screens scroll inside <ScrollView>. */
       body {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        height: auto;
         overflow: hidden;
         overscroll-behavior: none;
       }
@@ -47,11 +36,62 @@
         height: 100%;
         flex: 1;
       }
+      /* iOS Safari counts 100% as if its toolbar were hidden, cutting off the tab bar. dvh is the visible height. */
+      @supports (height: 100dvh) {
+        html,
+        body,
+        #root {
+          height: 100dvh;
+        }
+      }
     </style>
   </head>
 
   <body>
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <div id="root"></div>
+    <!-- TEMP: add ?sizes to the URL to show what height the browser reports (for the Chrome-on-iPhone tab bar bug). -->
+    <script>
+      if (location.search.indexOf('sizes') !== -1) {
+        window.addEventListener('load', function () {
+          var probe = document.createElement('div');
+          probe.style.cssText = 'position:fixed;left:0;width:1px;visibility:hidden;top:0;';
+          document.body.appendChild(probe);
+          function px(css) {
+            probe.style.height = css;
+            return Math.round(probe.getBoundingClientRect().height);
+          }
+          function safeBottom() {
+            probe.style.height = '0';
+            probe.style.paddingBottom = 'env(safe-area-inset-bottom)';
+            var v = Math.round(probe.getBoundingClientRect().height);
+            probe.style.paddingBottom = '0';
+            return v;
+          }
+          var box = document.createElement('pre');
+          box.style.cssText =
+            'position:fixed;top:60px;left:12px;right:12px;z-index:99999;margin:0;padding:12px;' +
+            'background:#000;color:#0f0;font:14px/1.5 monospace;border-radius:10px;white-space:pre-wrap;';
+          document.body.appendChild(box);
+          function show() {
+            var root = document.getElementById('root').getBoundingClientRect();
+            box.textContent = [
+              'innerHeight      ' + window.innerHeight,
+              'visualViewport   ' + (window.visualViewport ? Math.round(window.visualViewport.height) : 'n/a'),
+              'clientHeight     ' + document.documentElement.clientHeight,
+              '100dvh           ' + px('100dvh'),
+              '100svh           ' + px('100svh'),
+              '100lvh           ' + px('100lvh'),
+              'safe-area bottom ' + safeBottom(),
+              'root bottom      ' + Math.round(root.bottom),
+              'screen           ' + screen.width + 'x' + screen.height,
+              'standalone       ' + (navigator.standalone === true),
+            ].join('\n');
+          }
+          show();
+          setInterval(show, 1000);
+        });
+      }
+    </script>
   </body>
 </html>
