@@ -2,7 +2,9 @@
 
 Shared family to-dos, grocery lists and fridge inventory, built as one Expo app for iOS and the web. See [PRD.md](PRD.md) for the product plan.
 
-**Status:** M0 (foundation) is done: sign-in, households, invites, roles and members. To-dos, Grocery and Fridge are placeholder tabs for now.
+**Status:** sign-in, households, invites and roles (M0), grocery lists (M1) and to-dos (M2) are done. Fridge is a placeholder tab.
+
+**Live web app:** https://preetika-sharma.github.io/fridge-door/ (deployed from `main` by GitHub Actions).
 
 ## Stack
 
@@ -18,9 +20,14 @@ src/
     auth-callback.tsx  landing page for sign-in redirects
     onboarding.tsx     create or join your first household
     join/[code].tsx    invite links
+    item/[id].tsx      edit a grocery item
+    task/[id].tsx      edit a task (assignee, due date, repeat)
+    approvals.tsx      approve kids' additions
+    lists.tsx          create/rename/delete lists
+    dev.tsx            dev-only screen gallery with sample data (/dev)
     invite.tsx, profile.tsx, new-household.tsx   (modals)
-  components/          shared UI (sticky notes, buttons, forms)
-  lib/                 supabase client, auth + household state, theme
+  components/          shared UI (rows, pills, checkboxes, date picker)
+  lib/                 supabase client, auth + household state, live queries, theme
 supabase/migrations/   SQL: tables, row-level security, RPCs
 ```
 
@@ -28,13 +35,14 @@ supabase/migrations/   SQL: tables, row-level security, RPCs
 
 ### 1. Create a Supabase project
 1. Sign up at [supabase.com](https://supabase.com) and create a new project (free tier).
-2. Open **SQL Editor**, paste the contents of `supabase/migrations/0001_foundation.sql`, and click **Run**.
+2. Open **SQL Editor** and run each file in `supabase/migrations/` in order (0001, 0002, 0003…).
 
 ### 2. Configure auth URLs
 In Supabase, go to **Authentication → URL Configuration**:
 - **Site URL:** `http://localhost:8081`
 - **Redirect URLs** (add each one):
   - `http://localhost:8081/**`, for the web app in development
+  - `https://preetika-sharma.github.io/fridge-door/**`, for the hosted web app
   - `exp://**`, for Expo Go on your iPhone
   - `fridgedoor://**`, for future native builds
 
@@ -62,15 +70,23 @@ npm install
 npm run web
 ```
 
-**iPhone:** install **Expo Go** from the App Store, then run the command below and scan the QR code with the Camera app. Your phone and Mac must be on the same Wi-Fi.
+**iPhone (Expo Go):** sign in to the same Expo account in Expo Go and on the Mac (`npx expo login`). Start the server with the Mac's network *name*, not its IP, because Supabase rejects sign-in return addresses that contain a raw IP:
 ```bash
-npm start
+REACT_NATIVE_PACKAGER_HOSTNAME="$(scutil --get LocalHostName).local" npm start
 ```
+Then on the iPhone (same Wi-Fi), open `exp://<YourMac>.local:8081` in Safari and choose **Open in Expo Go**.
 
 **Checks:**
 ```bash
 npm run typecheck
 ```
+```bash
+npm run lint
+```
+
+## Hosting (GitHub Pages)
+
+`.github/workflows/deploy-web.yml` builds the web app on every push to `main` and publishes it to GitHub Pages under `/<repo-name>/`. It reads `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the repo's **Settings → Secrets and variables → Actions → Variables**.
 
 ## Roles (enforced in the database)
 
@@ -80,5 +96,9 @@ npm run typecheck
 | Invite adults and kids | ✓ | ✓ | |
 | Invite admins, change roles, remove members | ✓ | | |
 | Rename household | ✓ | | |
+| Add grocery items / tasks | ✓ | ✓ | as *pending*, until an adult approves |
+| Check off grocery items | ✓ | ✓ | |
+| Check off tasks | ✓ (any) | ✓ (any) | only tasks assigned to them |
+| Edit, delete, manage lists | ✓ | ✓ | |
 
 A household always keeps at least one admin, so the last admin has to promote someone else before they can leave. Invite codes are 6 characters, single use, and expire after 7 days.

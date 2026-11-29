@@ -19,7 +19,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: t.text,
+        tabBarActiveTintColor: t.primary,
         tabBarInactiveTintColor: t.textSubtle,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '500' },
         tabBarStyle: { backgroundColor: t.bg, borderTopColor: t.border, borderTopWidth: StyleSheet.hairlineWidth, elevation: 0 },

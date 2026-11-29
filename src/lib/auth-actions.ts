@@ -3,12 +3,14 @@ import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
 import { supabase } from './supabase';
+import { webUrl } from './web-url';
 
 WebBrowser.maybeCompleteAuthSession();
 
-// Web: https://<host>/auth-callback · Expo Go: exp://<ip>:8081/--/auth-callback · builds: fridgedoor://auth-callback
+// Web: https://<host>[/base]/auth-callback · Expo Go: exp://<mac-name>.local:8081/--/auth-callback · builds: fridgedoor://auth-callback
+// Supabase rejects return addresses with a raw IP host, so Expo Go must reach the Mac by name (see README).
 export function authRedirectUrl() {
-  if (Platform.OS === 'web') return `${window.location.origin}/auth-callback`;
+  if (Platform.OS === 'web') return webUrl('/auth-callback');
   return makeRedirectUri({ path: 'auth-callback' });
 }
 

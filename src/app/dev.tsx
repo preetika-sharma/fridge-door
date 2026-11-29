@@ -4,12 +4,20 @@ import type { ComponentType } from 'react';
 
 import { Group, Row, Screen, Title } from '@/components/ui';
 import { AuthContext } from '@/lib/auth';
+import { addDays, today } from '@/lib/dates';
+import type { GroceryData } from '@/lib/grocery';
 import { HouseholdContext } from '@/lib/household';
+import { LiveQueryOverride } from '@/lib/live';
+import type { TodoData } from '@/lib/todos';
 import type { Member, MyHousehold, Profile } from '@/lib/types';
 import Fridge from './(tabs)/fridge';
+import Grocery from './(tabs)/grocery';
 import HouseholdScreen from './(tabs)/household';
 import Home from './(tabs)/index';
+import Todos from './(tabs)/todos';
+import Approvals from './approvals';
 import Invite from './invite';
+import ManageLists from './lists';
 import Onboarding from './onboarding';
 import ProfileScreen from './profile';
 import SignIn from './sign-in';
@@ -19,6 +27,12 @@ const SCREENS: Record<string, ComponentType> = {
   'sign-in': SignIn,
   onboarding: Onboarding,
   home: Home,
+  grocery: Grocery,
+  'grocery (as kid)': Grocery,
+  todos: Todos,
+  'todos (as kid)': Todos,
+  approvals: Approvals,
+  lists: ManageLists,
   household: HouseholdScreen,
   invite: Invite,
   profile: ProfileScreen,
@@ -36,6 +50,56 @@ const households: MyHousehold[] = [
   { id: 'h2', name: 'Grandma’s', emoji: '🏡', color: '#FFD966', role: 'adult' },
 ];
 const noop = async () => {};
+
+const at = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+const groceryItem = (id: string, name: string, category: string, extra: Partial<GroceryData['items'][number]> = {}) => ({
+  id, list_id: 'g1', name, category, quantity: '', note: '', status: 'open' as const, created_by: 'u1', created_at: at(100 - Number(id)), done_at: null, ...extra,
+});
+const grocery: GroceryData = {
+  lists: [
+    { id: 'g1', name: 'Groceries', sort_order: 0 },
+    { id: 'g2', name: 'Costco', sort_order: 1 },
+  ],
+  items: [
+    groceryItem('1', 'Bananas', 'Produce'),
+    groceryItem('2', 'Spinach', 'Produce', { quantity: '2 bags' }),
+    groceryItem('3', 'Milk', 'Dairy & Eggs', { quantity: '1 gal', note: '2%' }),
+    groceryItem('4', 'Eggs', 'Dairy & Eggs', { quantity: '18' }),
+    groceryItem('5', 'Basmati rice', 'Pantry'),
+    groceryItem('6', 'Cereal', 'Pantry', { status: 'pending', created_by: 'u3' }),
+    groceryItem('7', 'Sourdough bread', 'Bakery', { status: 'done', done_at: at(5) }),
+    groceryItem('8', 'Paper towels', 'Household', { status: 'done', done_at: at(3) }),
+  ],
+  catalog: [],
+};
+const task = (id: string, title: string, extra: Partial<TodoData['tasks'][number]> = {}) => ({
+  id, list_id: 't1', title, notes: '', assignee_id: null, due_on: null, recurrence: null, status: 'open' as const,
+  created_by: 'u1', created_at: at(100 - Number(id)), done_at: null, ...extra,
+});
+const todos: TodoData = {
+  lists: [
+    { id: 't1', name: 'Household', sort_order: 0 },
+    { id: 't2', name: 'Weekend', sort_order: 1 },
+  ],
+  tasks: [
+    task('1', 'Take out recycling', { assignee_id: 'u3', due_on: today(), recurrence: 'weekly' }),
+    task('2', 'Pay water bill', { assignee_id: 'u1', due_on: addDays(today(), -1) }),
+    task('3', 'Book dentist', { assignee_id: 'u2', due_on: addDays(today(), 3) }),
+    task('4', 'Fix the leaky tap'),
+    task('5', 'Get slime kit', { status: 'pending', created_by: 'u3' }),
+    task('6', 'Water plants', { status: 'done', assignee_id: 'u3', done_at: at(30) }),
+  ],
+};
+const SAMPLE_DATA: Record<string, unknown> = {
+  'grocery_lists,grocery_items': grocery,
+  'todo_lists,tasks': todos,
+  grocery_lists: { lists: grocery.lists },
+  todo_lists: { lists: todos.lists },
+  'grocery_items,tasks': [
+    { kind: 'grocery', id: '6', title: 'Cereal', listName: 'Groceries', createdBy: 'u3', createdAt: at(20) },
+    { kind: 'task', id: '5', title: 'Get slime kit', listName: 'Household', createdBy: 'u3', createdAt: at(10) },
+  ],
+};
 
 export default function DevPreview() {
   const router = useRouter();
@@ -57,11 +121,13 @@ export default function DevPreview() {
   }
 
   const signedOut = screen === 'sign-in';
+  const asKid = screen?.endsWith('(as kid)') ?? false;
+  const viewer = asKid ? members[2].profile : me;
   return (
     <AuthContext.Provider
       value={{
-        session: signedOut ? null : ({ user: { id: me.id, email: 'priya@example.com' } } as Session),
-        profile: signedOut ? null : me,
+        session: signedOut ? null : ({ user: { id: viewer.id, email: 'priya@example.com' } } as Session),
+        profile: signedOut ? null : viewer,
         loading: false,
         authError: null,
         refreshProfile: noop,
@@ -74,14 +140,16 @@ export default function DevPreview() {
           current: households[0],
           members,
           loading: false,
-          role: 'admin',
-          isAdult: true,
-          isAdmin: true,
+          role: asKid ? 'kid' : 'admin',
+          isAdult: !asKid,
+          isAdmin: !asKid,
           select: noop,
           refresh: noop,
         }}
       >
-        <Selected />
+        <LiveQueryOverride.Provider value={SAMPLE_DATA}>
+          <Selected />
+        </LiveQueryOverride.Provider>
       </HouseholdContext.Provider>
     </AuthContext.Provider>
   );

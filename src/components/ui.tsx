@@ -52,9 +52,16 @@ export function Header({ eyebrow, title, subtitle }: { eyebrow?: string; title: 
   );
 }
 
-export function SectionLabel({ children }: { children: ReactNode }) {
+export function SectionLabel({ children, dot }: { children: ReactNode; dot?: string }) {
   const t = useTheme();
-  return <Text style={[styles.sectionLabel, { color: t.textMuted }]}>{children}</Text>;
+  const label = <Text style={[styles.sectionLabel, { color: t.textMuted }, dot && { marginTop: 0, marginBottom: 0, marginLeft: 0 }]}>{children}</Text>;
+  if (!dot) return label;
+  return (
+    <View style={styles.sectionLabelRow}>
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot }} />
+      {label}
+    </View>
+  );
 }
 
 export function Body({ children, muted, style }: { children: ReactNode; muted?: boolean; style?: TextStyle }) {
@@ -152,11 +159,31 @@ type RowProps = ComponentProps<typeof Pressable> & {
   chevron?: boolean;
   checked?: boolean;
   tone?: 'default' | 'danger' | 'accent';
+  /** Finished item: muted, struck-through title. */
+  done?: boolean;
+  /** Color for the subtitle (e.g. a due date). */
+  subtitleColor?: string;
+  iconColor?: string;
 };
 
-export function Row({ title, subtitle, detail, icon, leading, trailing, chevron, checked, tone = 'default', onPress, ...rest }: RowProps) {
+export function Row({
+  title,
+  subtitle,
+  detail,
+  icon,
+  leading,
+  trailing,
+  chevron,
+  checked,
+  tone = 'default',
+  done,
+  subtitleColor,
+  iconColor,
+  onPress,
+  ...rest
+}: RowProps) {
   const t = useTheme();
-  const color = { default: t.text, danger: t.danger, accent: t.accent }[tone];
+  const color = done ? t.textSubtle : { default: t.text, danger: t.danger, accent: t.accent }[tone];
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
@@ -165,13 +192,13 @@ export function Row({ title, subtitle, detail, icon, leading, trailing, chevron,
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: t.border }]}
       {...rest}
     >
-      {leading ?? (icon ? <Ionicons name={icon} size={20} color={tone === 'default' ? t.textMuted : color} /> : null)}
+      {leading ?? (icon ? <Ionicons name={icon} size={20} color={iconColor ?? (tone === 'default' ? t.textMuted : color)} /> : null)}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[styles.rowTitle, { color }]} numberOfLines={1}>
+        <Text style={[styles.rowTitle, { color }, done && { textDecorationLine: 'line-through' }]} numberOfLines={1}>
           {title}
         </Text>
         {subtitle ? (
-          <Text style={[styles.small, { color: t.textMuted }]} numberOfLines={2}>
+          <Text style={[styles.small, { color: subtitleColor && !done ? subtitleColor : t.textMuted }]} numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}
@@ -180,6 +207,67 @@ export function Row({ title, subtitle, detail, icon, leading, trailing, chevron,
       {trailing}
       {checked ? <Ionicons name="checkmark" size={20} color={t.text} /> : null}
       {chevron ? <Ionicons name="chevron-forward" size={18} color={t.textSubtle} /> : null}
+    </Pressable>
+  );
+}
+
+/** Round check-off circle. Hidden-but-spaced when `disabled` and unchecked, so rows stay aligned. */
+export function Checkbox({ checked, onPress, disabled, label }: { checked: boolean; onPress: () => void; disabled?: boolean; label: string }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked, disabled }}
+      accessibilityLabel={label}
+      onPress={onPress}
+      disabled={disabled}
+      hitSlop={10}
+      style={{
+        width: 22,
+        height: 22,
+        borderRadius: 11,
+        borderWidth: 1.5,
+        borderColor: checked ? t.primary : t.textSubtle,
+        backgroundColor: checked ? t.primary : 'transparent',
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: disabled && !checked ? 0.35 : 1,
+      }}
+    >
+      {checked ? <Ionicons name="checkmark" size={14} color={t.primaryText} /> : null}
+    </Pressable>
+  );
+}
+
+/** Small selectable chip, for choosing from a handful of options. */
+export function Pill({
+  label,
+  selected,
+  onPress,
+  leading,
+  dot,
+}: {
+  label: string;
+  selected?: boolean;
+  onPress: () => void;
+  leading?: ReactNode;
+  /** Small colored dot before the label (e.g. a list's color). */
+  dot?: string;
+}) {
+  const t = useTheme();
+  if (dot && !leading) leading = <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: selected ? t.primaryText : dot }} />;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.pill,
+        { backgroundColor: selected ? t.primary : t.surface, opacity: pressed ? 0.7 : 1 },
+      ]}
+    >
+      {leading}
+      <Text style={{ fontSize: 14, fontWeight: '500', color: selected ? t.primaryText : t.text }}>{label}</Text>
     </Pressable>
   );
 }
@@ -289,6 +377,22 @@ const styles = StyleSheet.create({
   rowTitle: { fontSize: 15 },
   segmented: { flexDirection: 'row', borderRadius: radius.md, padding: 3 },
   segment: { flex: 1, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm + 1 },
+  sectionLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    marginTop: space.lg,
+    marginBottom: -space.sm,
+    marginLeft: space.xs,
+  },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 34,
+    paddingHorizontal: 14,
+    borderRadius: radius.pill,
+  },
   segmentSelected: {
     shadowColor: '#000',
     shadowOpacity: 0.08,

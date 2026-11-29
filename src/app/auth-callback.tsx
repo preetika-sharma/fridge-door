@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { Body, Button, ErrorText } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -12,6 +12,8 @@ export default function AuthCallback() {
   const router = useRouter();
   const { session, authError } = useAuth();
   const [timedOut, setTimedOut] = useState(false);
+  // Web: when sign-in fails, Supabase puts the reason in the redirect URL.
+  const [urlError] = useState(() => (Platform.OS === 'web' ? errorFromUrl(window.location.href) : null));
 
   useEffect(() => {
     if (session) router.replace('/');
@@ -22,12 +24,13 @@ export default function AuthCallback() {
     return () => clearTimeout(id);
   }, []);
 
-  const failed = authError || timedOut;
+  const error = urlError ?? authError;
+  const failed = error || timedOut;
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg, padding: space.xl, backgroundColor: t.bg }}>
       {failed ? (
         <>
-          <ErrorText>{authError ?? 'That sign-in link didn’t work. It may have expired.'}</ErrorText>
+          <ErrorText>{error ?? 'That sign-in link didn’t work. It may have expired.'}</ErrorText>
           <Button label="Back to sign in" onPress={() => router.replace('/sign-in')} />
         </>
       ) : (
@@ -38,4 +41,14 @@ export default function AuthCallback() {
       )}
     </View>
   );
+}
+
+function errorFromUrl(url: string) {
+  for (const part of [url.split('?')[1]?.split('#')[0], url.split('#')[1]]) {
+    if (!part) continue;
+    const params = new URLSearchParams(part);
+    const message = params.get('error_description') ?? params.get('error');
+    if (message) return message;
+  }
+  return null;
 }
