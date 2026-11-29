@@ -2,7 +2,7 @@
 
 Shared family to-dos, grocery lists and fridge inventory, built as one Expo app for iOS and the web. See [PRD.md](PRD.md) for the product plan.
 
-**Status:** sign-in, households, invites and roles (M0), grocery lists (M1) and to-dos (M2) are done. Fridge is a placeholder tab.
+**Status:** sign-in, households, invites and roles (M0), shopping lists (M1) and to-dos (M2) are done. Fridge is a placeholder tab.
 
 **Live web app:** https://preetika-sharma.github.io/fridge-door/ (deployed from `main` by GitHub Actions).
 
@@ -15,12 +15,12 @@ Shared family to-dos, grocery lists and fridge inventory, built as one Expo app 
 ```
 src/
   app/                 routes (every file is a screen)
-    (tabs)/            Home, To-dos, Grocery, Fridge, Household
+    (tabs)/            Home, To-dos, Shopping, Fridge, Household
     sign-in.tsx        Google + email link
     auth-callback.tsx  landing page for sign-in redirects
     onboarding.tsx     create or join your first household
     join/[code].tsx    invite links
-    item/[id].tsx      edit a grocery item
+    item/[id].tsx      edit a shopping item
     task/[id].tsx      edit a task (assignee, due date, repeat)
     approvals.tsx      approve kids' additions
     lists.tsx          create/rename/delete lists

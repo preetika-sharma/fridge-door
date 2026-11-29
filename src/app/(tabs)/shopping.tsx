@@ -13,7 +13,7 @@ import { listColor, space, useTheme } from '@/lib/theme';
 
 const TABLES = ['grocery_lists', 'grocery_items'];
 
-export default function Grocery() {
+export default function Shopping() {
   const t = useTheme();
   const router = useRouter();
   const { current, isAdult } = useHousehold();
@@ -102,7 +102,7 @@ export default function Grocery() {
   return (
     <Screen>
       <TitleRow
-        title={<Title>Grocery</Title>}
+        title={<Title>Shopping</Title>}
         action={
           isAdult ? (
             <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/lists', params: { kind: 'grocery' } })} hitSlop={8}>

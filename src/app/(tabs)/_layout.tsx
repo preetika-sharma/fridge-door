@@ -9,7 +9,7 @@ import { useTheme } from '@/lib/theme';
 const TABS: { name: string; title: string; icon: IconName; iconActive: IconName }[] = [
   { name: 'index', title: 'Home', icon: 'home-outline', iconActive: 'home' },
   { name: 'todos', title: 'To-dos', icon: 'checkbox-outline', iconActive: 'checkbox' },
-  { name: 'grocery', title: 'Grocery', icon: 'cart-outline', iconActive: 'cart' },
+  { name: 'shopping', title: 'Shopping', icon: 'cart-outline', iconActive: 'cart' },
   { name: 'fridge', title: 'Fridge', icon: 'snow-outline', iconActive: 'snow' },
   { name: 'household', title: 'Household', icon: 'people-outline', iconActive: 'people' },
 ];

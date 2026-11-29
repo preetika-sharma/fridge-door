@@ -11,7 +11,7 @@ import { LiveQueryOverride } from '@/lib/live';
 import type { TodoData } from '@/lib/todos';
 import type { Member, MyHousehold, Profile } from '@/lib/types';
 import Fridge from './(tabs)/fridge';
-import Grocery from './(tabs)/grocery';
+import Shopping from './(tabs)/shopping';
 import HouseholdScreen from './(tabs)/household';
 import Home from './(tabs)/index';
 import Todos from './(tabs)/todos';
@@ -27,8 +27,8 @@ const SCREENS: Record<string, ComponentType> = {
   'sign-in': SignIn,
   onboarding: Onboarding,
   home: Home,
-  grocery: Grocery,
-  'grocery (as kid)': Grocery,
+  shopping: Shopping,
+  'shopping (as kid)': Shopping,
   todos: Todos,
   'todos (as kid)': Todos,
   approvals: Approvals,

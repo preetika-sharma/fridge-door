@@ -56,11 +56,11 @@ export default function Home() {
       onPress: () => router.navigate('/todos'),
     },
     {
-      title: 'Grocery',
+      title: 'Shopping',
       subtitle: toBuy.length ? `${plural(toBuy.length, 'item')} to buy` : 'The list is empty',
       icon: 'cart-outline',
       color: 'orange',
-      onPress: () => router.navigate('/grocery'),
+      onPress: () => router.navigate('/shopping'),
     },
   ];
   if (isAdult) {

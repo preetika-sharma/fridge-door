@@ -12,7 +12,7 @@ import { space, useTheme } from '@/lib/theme';
 const TABLES = ['grocery_items', 'tasks'];
 const NONE: PendingRequest[] = [];
 
-/** Kids' grocery items and tasks waiting for an adult. */
+/** Kids' shopping items and tasks waiting for an adult. */
 export default function Approvals() {
   const t = useTheme();
   const router = useRouter();
@@ -35,14 +35,14 @@ export default function Approvals() {
   if (loading) return <Loading />;
 
   const groups: { label: string; kind: PendingRequest['kind'] }[] = [
-    { label: 'Grocery', kind: 'grocery' },
+    { label: 'Shopping', kind: 'grocery' },
     { label: 'To-dos', kind: 'task' },
   ];
 
   return (
     <Screen>
       <Header title="Approvals" subtitle="Things kids added. Approve to add them to the list." />
-      {data.length === 0 && <EmptyState icon="checkmark-circle-outline" title="Nothing waiting" message="When kids add grocery items or tasks, they'll show up here." />}
+      {data.length === 0 && <EmptyState icon="checkmark-circle-outline" title="Nothing waiting" message="When kids add shopping items or tasks, they'll show up here." />}
       {groups.map(({ label, kind }) => {
         const requests = data.filter((r) => r.kind === kind);
         if (requests.length === 0) return null;

@@ -15,7 +15,7 @@ const GROCERY_TABLES = ['grocery_lists'];
 const TODO_TABLES = ['todo_lists'];
 const NO_LISTS: { lists: ListSummary[] } = { lists: [] };
 
-/** Create, rename and delete grocery or to-do lists (adults only). */
+/** Create, rename and delete shopping or to-do lists (adults only). */
 export default function ManageLists() {
   const t = useTheme();
   const router = useRouter();
@@ -51,7 +51,7 @@ export default function ManageLists() {
 
   return (
     <Screen>
-      <Header title={kind === 'grocery' ? 'Grocery lists' : 'To-do lists'} subtitle={kind === 'grocery' ? 'For example, one list per store.' : undefined} />
+      <Header title={kind === 'grocery' ? 'Shopping lists' : 'To-do lists'} subtitle={kind === 'grocery' ? 'For example, one list per store: groceries, Costco, pharmacy.' : undefined} />
       <Group>
         {data.lists.map((l) =>
           editing?.id === l.id ? (

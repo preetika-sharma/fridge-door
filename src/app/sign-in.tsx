@@ -43,7 +43,7 @@ export default function SignIn() {
         </View>
         <View style={{ gap: space.xs }}>
           <Title>Fridge Door</Title>
-          <Body muted>Lists, groceries and the fridge, shared with your family.</Body>
+          <Body muted>To-dos, shopping lists and the fridge, shared with your family.</Body>
         </View>
       </View>
 
