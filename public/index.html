@@ -26,8 +26,19 @@
           background-color: #121214;
         }
       }
-      /* Disable body scrolling; screens scroll inside <ScrollView>. */
+      /*
+       * Pin the page to the visible screen instead of sizing it by height. iOS browsers keep fixed elements
+       * above their own toolbars (Chrome's bottom bar included), whereas 100%, 100dvh and innerHeight can
+       * all count the space underneath them and push the tab bar out of view.
+       * Body scrolling is off; screens scroll inside <ScrollView>.
+       */
       body {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: auto;
         overflow: hidden;
         overscroll-behavior: none;
       }
@@ -36,33 +47,7 @@
         height: 100%;
         flex: 1;
       }
-      /* iOS Safari counts 100% as if its toolbar were hidden, cutting off the tab bar. dvh is the visible height. */
-      @supports (height: 100dvh) {
-        html,
-        body,
-        #root {
-          height: 100dvh;
-        }
-      }
-      /* Chrome on iOS overlays its own toolbar and misreports dvh, so the script below measures the real visible height. */
-      html,
-      body,
-      #root {
-        height: var(--app-height, 100dvh);
-      }
     </style>
-    <script>
-      (function () {
-        function fit() {
-          // innerHeight excludes browser toolbars and, unlike visualViewport, doesn't change on pinch-zoom.
-          document.documentElement.style.setProperty('--app-height', window.innerHeight + 'px');
-        }
-        fit();
-        window.addEventListener('resize', fit);
-        window.addEventListener('orientationchange', fit);
-        if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
-      })();
-    </script>
   </head>
 
   <body>
