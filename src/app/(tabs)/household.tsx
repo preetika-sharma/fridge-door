@@ -51,6 +51,21 @@ export default function HouseholdScreen() {
     else await refresh();
   }
 
+  async function deleteHousehold() {
+    if (!current) return;
+    const others = members.length - 1;
+    const who = others > 0 ? ` for all ${members.length} members` : '';
+    const ok = await confirm(
+      `Delete ${current.name}?`,
+      `This permanently deletes every list, task, shopping item and fridge item in ${current.name}${who}. It can't be undone.`,
+      'Delete',
+    );
+    if (!ok) return;
+    const { error } = await supabase.rpc('delete_household', { p_household: current.id });
+    if (error) notify('Couldn’t delete', error.message);
+    else await refresh();
+  }
+
   return (
     <Screen>
       <Header title={current?.name ?? 'Household'} subtitle={`${members.length} ${members.length === 1 ? 'member' : 'members'}`} />
@@ -105,9 +120,13 @@ export default function HouseholdScreen() {
         <Row title="Create or join a household" icon="home-outline" chevron onPress={() => router.push('/new-household')} />
         <Row title="Sign out" icon="log-out-outline" onPress={signOut} />
       </Group>
-      <Group>
-        <Row title={`Leave ${current?.name ?? 'household'}`} tone="danger" onPress={leave} />
-      </Group>
+      {(members.length > 1 || isAdmin) && (
+        <Group>
+          {/* The only member can't leave (it would orphan the household); they delete it instead. */}
+          {members.length > 1 && <Row title={`Leave ${current?.name ?? 'household'}`} icon="exit-outline" tone="danger" onPress={leave} />}
+          {isAdmin && <Row title={`Delete ${current?.name ?? 'household'}`} icon="trash-outline" tone="danger" onPress={deleteHousehold} />}
+        </Group>
+      )}
     </Screen>
   );
 }

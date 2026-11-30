@@ -205,7 +205,7 @@ All tables carry `household_id` and are protected by RLS: you can only read or w
 | **P1** | "New for you" badge on To-dos (§5.2.2) | Makes assigning work to each other actually useful; needs a small database change |
 | **P1** | Task priority (§5.2.1) | Small, self-contained; pairs naturally with the badge work |
 | **P2** | Family onboarding (Google test users, invites, email sending service) | Real use surfaces the right next fixes |
-| **P2** | "Delete household" for the last admin | Small gap in M0 |
+| **P2** | ~~"Delete household" for the last admin~~ ✅ Done: admins can delete a household (everything in it goes too); the only member sees Delete instead of Leave | Small gap in M0 |
 | **P3** | Barcode scanning (fridge) | Nice speed-up; needs camera work on web and iPhone |
 | **P3** | Daily expiry alert + due-task reminders (email for now) | Needs an email service and a scheduled job |
 | **P4** | Offline-first (shopping with weak signal) | Larger change to how data syncs |
