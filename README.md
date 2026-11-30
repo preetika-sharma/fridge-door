@@ -101,6 +101,7 @@ npm run lint
 | Add grocery items / tasks | ✓ | ✓ | as *pending*, until an adult approves |
 | Check off grocery items | ✓ | ✓ | |
 | Check off tasks | ✓ (any) | ✓ (any) | only tasks assigned to them |
+| Set task priority | ✓ | ✓ | |
 | Edit, delete, manage lists | ✓ | ✓ | |
 | Add / edit fridge items | ✓ | ✓ | |
 | Mark fridge items used up or tossed | ✓ | ✓ | ✓ (adults see it under Kid activity and can undo) |

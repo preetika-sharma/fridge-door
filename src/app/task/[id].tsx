@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -10,8 +11,8 @@ import { addDays, formatDue, today } from '@/lib/dates';
 import { useHousehold } from '@/lib/household';
 import { fetchLists, type ListSummary } from '@/lib/lists';
 import { supabase } from '@/lib/supabase';
-import { listColor, space, useTheme } from '@/lib/theme';
-import { deleteTask, RECURRENCE_LABEL, updateTask, type Recurrence, type Task } from '@/lib/todos';
+import { listColor, priorityColor, space, useTheme } from '@/lib/theme';
+import { deleteTask, PRIORITIES, PRIORITY_LABEL, RECURRENCE_LABEL, updateTask, type Recurrence, type Task } from '@/lib/todos';
 
 const RECURRENCES: (Recurrence | null)[] = [null, 'daily', 'weekly', 'monthly'];
 
@@ -86,6 +87,7 @@ export default function EditTask() {
         assignee_id: task.assignee_id,
         due_on: task.due_on,
         recurrence: task.recurrence,
+        priority: task.priority,
         list_id: task.list_id,
         ...(approve ? { status: 'open' as const } : {}),
       }),
@@ -109,6 +111,20 @@ export default function EditTask() {
         multiline
         style={{ height: 88, paddingTop: space.md, textAlignVertical: 'top' }}
       />
+
+      <SectionLabel>Priority</SectionLabel>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm }}>
+        <Pill label="None" selected={!task.priority} onPress={() => set({ priority: null })} />
+        {PRIORITIES.map((p) => (
+          <Pill
+            key={p}
+            label={PRIORITY_LABEL[p]}
+            selected={task.priority === p}
+            onPress={() => set({ priority: p })}
+            leading={<Ionicons name="flag" size={14} color={task.priority === p ? t.primaryText : (priorityColor(t, p) ?? t.textMuted)} />}
+          />
+        ))}
+      </View>
 
       <SectionLabel>Who</SectionLabel>
       <View style={{ marginTop: space.sm }}>

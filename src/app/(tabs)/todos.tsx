@@ -10,8 +10,8 @@ import { notify } from '@/lib/confirm';
 import { dueColor, formatDue } from '@/lib/dates';
 import { useHousehold } from '@/lib/household';
 import { useLiveQuery } from '@/lib/live';
-import { listColor, space, useTheme } from '@/lib/theme';
-import { addTask, compareTasks, EMPTY_TODOS, fetchTodos, RECURRENCE_LABEL, setTaskDone, type Task } from '@/lib/todos';
+import { listColor, priorityColor, space, useTheme } from '@/lib/theme';
+import { addTask, compareTasks, EMPTY_TODOS, fetchTodos, isNewFor, markTaskSeen, PRIORITY_LABEL, RECURRENCE_LABEL, setTaskDone, type Task } from '@/lib/todos';
 
 const TABLES = ['todo_lists', 'tasks'];
 const MINE = 'mine';
@@ -65,9 +65,20 @@ export default function Todos() {
     reload();
   }
 
+  // Opening a task clears its "new" dot and badge count; adults also get the editor.
+  function openTask(task: Task) {
+    if (isNewFor(task, myId)) {
+      update((d) => ({ ...d, tasks: d.tasks.map((x) => (x.id === task.id ? { ...x, assignee_seen: true } : x)) }));
+      markTaskSeen(task.id).catch(() => reload());
+    }
+    if (isAdult) router.push({ pathname: '/task/[id]', params: { id: task.id } });
+  }
+
   if (loading) return <Loading />;
 
   const taskRow = (task: Task) => {
+    const isNew = isNewFor(task, myId);
+    const flag = task.status === 'done' ? null : priorityColor(t, task.priority);
     const assignee = task.assignee_id ? memberById.get(task.assignee_id) : undefined;
     const canCheck = task.status !== 'pending' && (isAdult || task.assignee_id === myId);
     const details = [
@@ -79,6 +90,7 @@ export default function Todos() {
       <Row
         key={task.id}
         title={task.title}
+        titleDot={isNew ? t.primary : undefined}
         subtitle={details.join(' · ') || undefined}
         subtitleColor={task.due_on && dueColor(task.due_on) ? t.palette[dueColor(task.due_on)!] : undefined}
         done={task.status === 'done'}
@@ -86,11 +98,14 @@ export default function Todos() {
         trailing={
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             {task.status === 'pending' && <Text style={{ fontSize: 12, color: t.warning, fontWeight: '600' }}>Waiting for approval</Text>}
+            {flag && task.priority && (
+              <Ionicons name="flag" size={15} color={flag} accessibilityLabel={`${PRIORITY_LABEL[task.priority]} priority`} />
+            )}
             {task.recurrence && <Ionicons name="repeat" size={15} color={t.textSubtle} />}
             {assignee && <Avatar name={assignee.display_name} color={assignee.color} size={24} />}
           </View>
         }
-        onPress={isAdult ? () => router.push({ pathname: '/task/[id]', params: { id: task.id } }) : undefined}
+        onPress={isAdult || isNew ? () => openTask(task) : undefined}
       />
     );
   };

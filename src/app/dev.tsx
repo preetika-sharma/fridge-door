@@ -77,7 +77,7 @@ const grocery: GroceryData = {
   catalog: [],
 };
 const task = (id: string, title: string, extra: Partial<TodoData['tasks'][number]> = {}) => ({
-  id, list_id: 't1', title, notes: '', assignee_id: null, due_on: null, recurrence: null, status: 'open' as const,
+  id, list_id: 't1', title, notes: '', assignee_id: null, due_on: null, recurrence: null, priority: null, assignee_seen: true, status: 'open' as const,
   created_by: 'u1', created_at: at(100 - Number(id)), done_at: null, ...extra,
 });
 const todos: TodoData = {
@@ -87,8 +87,9 @@ const todos: TodoData = {
   ],
   tasks: [
     task('1', 'Take out recycling', { assignee_id: 'u3', due_on: today(), recurrence: 'weekly' }),
-    task('2', 'Pay water bill', { assignee_id: 'u1', due_on: addDays(today(), -1) }),
-    task('3', 'Book dentist', { assignee_id: 'u2', due_on: addDays(today(), 3) }),
+    task('2', 'Pay water bill', { assignee_id: 'u1', due_on: addDays(today(), -1), priority: 'urgent', assignee_seen: false, created_by: 'u2' }),
+    task('3', 'Book dentist', { assignee_id: 'u2', due_on: addDays(today(), 3), priority: 'medium' }),
+    task('7', 'Call the plumber', { assignee_id: 'u1', priority: 'high', assignee_seen: false, created_by: 'u2' }),
     task('4', 'Fix the leaky tap'),
     task('5', 'Get slime kit', { status: 'pending', created_by: 'u3' }),
     task('6', 'Water plants', { status: 'done', assignee_id: 'u3', done_at: at(30) }),

@@ -59,6 +59,12 @@ export type Theme = typeof light & { palette: typeof paletteLight; scheme: 'ligh
 /** Personal member colors, matching the palette in the database trigger. */
 export const MEMBER_COLORS = ['#5B8DEF', '#F2994A', '#27AE60', '#EB5757', '#9B51E0', '#2D9CDB', '#F2C94C', '#E86FB0'];
 
+/** Priority flag colors (null = no flag). */
+export function priorityColor(t: Theme, priority: 'urgent' | 'high' | 'medium' | 'low' | null) {
+  if (!priority) return null;
+  return { urgent: t.palette.red, high: t.palette.orange, medium: t.palette.blue, low: t.textMuted }[priority];
+}
+
 /** Lists get a color by position, so each list keeps a recognisable dot. */
 const LIST_COLORS: PaletteColor[] = ['blue', 'green', 'orange', 'purple', 'teal', 'pink', 'yellow', 'red'];
 export function listColor(t: Theme, index: number) {

@@ -8,7 +8,7 @@ import { EMPTY_GROCERY, fetchGrocery } from '@/lib/grocery';
 import { useHousehold } from '@/lib/household';
 import { useLiveQuery } from '@/lib/live';
 import { useTheme, type PaletteColor } from '@/lib/theme';
-import { EMPTY_TODOS, fetchTodos } from '@/lib/todos';
+import { EMPTY_TODOS, fetchTodos, isNewFor } from '@/lib/todos';
 
 type Item = { title: string; subtitle: string; icon: IconName; color: PaletteColor; onPress: () => void };
 
@@ -40,6 +40,7 @@ export default function Home() {
   const openTasks = todos.tasks.filter((task) => task.status === 'open');
   const dueToday = openTasks.filter((task) => task.due_on && task.due_on <= t0);
   const mine = openTasks.filter((task) => task.assignee_id === myId);
+  const newForMe = openTasks.filter((task) => isNewFor(task, myId)).length;
   const toBuy = grocery.items.filter((i) => i.status === 'open');
   const pending = grocery.items.filter((i) => i.status === 'pending').length + todos.tasks.filter((task) => task.status === 'pending').length;
   const expired = fridge.items.filter((i) => freshness(i.expires_on) === 'expired').length;
@@ -57,7 +58,7 @@ export default function Home() {
     },
     {
       title: 'My tasks',
-      subtitle: mine.length ? plural(mine.length, 'open task') : 'Nothing assigned to you',
+      subtitle: mine.length ? [newForMe && `${newForMe} new`, plural(mine.length, 'open task')].filter(Boolean).join(' · ') : 'Nothing assigned to you',
       icon: 'person-outline',
       color: 'blue',
       onPress: () => router.navigate('/todos'),

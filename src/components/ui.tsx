@@ -164,6 +164,8 @@ type RowProps = ComponentProps<typeof Pressable> & {
   /** Color for the subtitle (e.g. a due date). */
   subtitleColor?: string;
   iconColor?: string;
+  /** Small dot before the title, e.g. marking a task as new. */
+  titleDot?: string;
 };
 
 export function Row({
@@ -179,6 +181,7 @@ export function Row({
   done,
   subtitleColor,
   iconColor,
+  titleDot,
   onPress,
   ...rest
 }: RowProps) {
@@ -194,9 +197,12 @@ export function Row({
     >
       {leading ?? (icon ? <Ionicons name={icon} size={20} color={iconColor ?? (tone === 'default' ? t.textMuted : color)} /> : null)}
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[styles.rowTitle, { color }, done && { textDecorationLine: 'line-through' }]} numberOfLines={1}>
-          {title}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {titleDot ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: titleDot }} /> : null}
+          <Text style={[styles.rowTitle, { color, flexShrink: 1 }, done && { textDecorationLine: 'line-through' }]} numberOfLines={1}>
+            {title}
+          </Text>
+        </View>
         {subtitle ? (
           <Text style={[styles.small, { color: subtitleColor && !done ? subtitleColor : t.textMuted }]} numberOfLines={2}>
             {subtitle}
