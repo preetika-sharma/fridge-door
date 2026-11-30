@@ -6,7 +6,7 @@ import { AddBar, PillRow, TitleRow } from '@/components/list-bits';
 import { Body, Checkbox, EmptyState, ErrorText, Group, Loading, Pill, Row, Screen, SectionLabel, Title } from '@/components/ui';
 import { CATEGORY_COLOR, categoryRank, guessCategory, nameKey } from '@/lib/categories';
 import { notify } from '@/lib/confirm';
-import { addGroceryItem, clearDoneItems, EMPTY_GROCERY, fetchGrocery, rememberItem, updateGroceryItem, type GroceryItem } from '@/lib/grocery';
+import { addGroceryItem, EMPTY_GROCERY, fetchGrocery, rememberItem, updateGroceryItem, type GroceryItem } from '@/lib/grocery';
 import { useHousehold } from '@/lib/household';
 import { useLiveQuery } from '@/lib/live';
 import { listColor, space, useTheme } from '@/lib/theme';
@@ -67,15 +67,9 @@ export default function Shopping() {
     }
   }
 
-  async function clearCart() {
-    if (!list) return;
-    update((d) => ({ ...d, items: d.items.filter((i) => !(i.list_id === list.id && i.status === 'done')) }));
-    try {
-      await clearDoneItems(list.id);
-    } catch (e) {
-      notify('Couldn’t clear items', (e as Error).message);
-      reload();
-    }
+  // Clearing goes through "Done shopping?", which offers to move bought items into the fridge.
+  function clearCart() {
+    if (list) router.push({ pathname: '/stock-up', params: { listId: list.id } });
   }
 
   if (loading) return <Loading />;
@@ -153,7 +147,7 @@ export default function Shopping() {
                 action={
                   isAdult ? (
                     <Pressable accessibilityRole="button" onPress={clearCart} hitSlop={8} style={{ marginTop: space.lg, marginBottom: -space.sm }}>
-                      <Text style={{ fontSize: 13, fontWeight: '500', color: t.accent }}>Clear</Text>
+                      <Text style={{ fontSize: 13, fontWeight: '500', color: t.accent }}>Done shopping</Text>
                     </Pressable>
                   ) : undefined
                 }

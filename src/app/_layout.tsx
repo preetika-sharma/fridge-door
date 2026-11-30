@@ -57,6 +57,8 @@ function RootNavigator() {
           <Stack.Screen name="task/[id]" options={{ presentation: 'modal' }} />
           <Stack.Screen name="lists" options={{ presentation: 'modal' }} />
           <Stack.Screen name="approvals" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="fridge-item/[id]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="stock-up" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={signedIn && !hasHousehold} redirectTo={signedIn ? '/' : '/sign-in'}>
           <Stack.Screen name="onboarding" />

@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Group, Header, Row, Screen, type IconName } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { today } from '@/lib/dates';
+import { EMPTY_FRIDGE, fetchFridge, freshness } from '@/lib/fridge';
 import { EMPTY_GROCERY, fetchGrocery } from '@/lib/grocery';
 import { useHousehold } from '@/lib/household';
 import { useLiveQuery } from '@/lib/live';
@@ -13,6 +14,7 @@ type Item = { title: string; subtitle: string; icon: IconName; color: PaletteCol
 
 const GROCERY_TABLES = ['grocery_lists', 'grocery_items'];
 const TODO_TABLES = ['todo_lists', 'tasks'];
+const FRIDGE_TABLES = ['fridge_items'];
 
 function greeting() {
   const h = new Date().getHours();
@@ -27,9 +29,10 @@ export default function Home() {
   const t = useTheme();
   const router = useRouter();
   const { session, profile } = useAuth();
-  const { current, isAdult } = useHousehold();
+  const { current, isAdult, members } = useHousehold();
   const grocery = useLiveQuery(GROCERY_TABLES, fetchGrocery, EMPTY_GROCERY).data;
   const todos = useLiveQuery(TODO_TABLES, fetchTodos, EMPTY_TODOS).data;
+  const fridge = useLiveQuery(FRIDGE_TABLES, fetchFridge, EMPTY_FRIDGE).data;
   const firstName = profile?.display_name.split(' ')[0];
   const myId = session?.user.id;
 
@@ -39,6 +42,10 @@ export default function Home() {
   const mine = openTasks.filter((task) => task.assignee_id === myId);
   const toBuy = grocery.items.filter((i) => i.status === 'open');
   const pending = grocery.items.filter((i) => i.status === 'pending').length + todos.tasks.filter((task) => task.status === 'pending').length;
+  const expired = fridge.items.filter((i) => freshness(i.expires_on) === 'expired').length;
+  const useSoon = fridge.items.filter((i) => freshness(i.expires_on) === 'soon').length;
+  const kidIds = new Set(members.filter((m) => m.role === 'kid').map((m) => m.profile.id));
+  const kidUpdates = fridge.recent.filter((i) => i.finished_by && kidIds.has(i.finished_by)).length;
 
   const items: Item[] = [
     {
@@ -62,11 +69,26 @@ export default function Home() {
       color: 'orange',
       onPress: () => router.navigate('/shopping'),
     },
+    {
+      title: 'Expiring soon',
+      subtitle:
+        expired || useSoon
+          ? [useSoon && `${plural(useSoon, 'item')} to use soon`, expired && `${expired} expired`].filter(Boolean).join(' · ')
+          : fridge.items.length
+            ? 'Everything in the fridge is fresh'
+            : 'The fridge is empty',
+      icon: 'snow-outline',
+      color: expired ? 'red' : 'teal',
+      onPress: () => router.navigate('/fridge'),
+    },
   ];
   if (isAdult) {
     items.push({
       title: 'Approvals',
-      subtitle: pending ? `${pending} waiting from kids` : 'Nothing waiting',
+      subtitle:
+        pending || kidUpdates
+          ? [pending && `${pending} waiting`, kidUpdates && `${plural(kidUpdates, 'fridge update')} from kids`].filter(Boolean).join(' · ')
+          : 'Nothing waiting',
       icon: 'shield-checkmark-outline',
       color: 'purple',
       onPress: () => router.push('/approvals'),

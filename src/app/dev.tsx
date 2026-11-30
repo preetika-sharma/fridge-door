@@ -5,6 +5,7 @@ import type { ComponentType } from 'react';
 import { Group, Row, Screen, Title } from '@/components/ui';
 import { AuthContext } from '@/lib/auth';
 import { addDays, today } from '@/lib/dates';
+import type { FridgeData } from '@/lib/fridge';
 import type { GroceryData } from '@/lib/grocery';
 import { HouseholdContext } from '@/lib/household';
 import { LiveQueryOverride } from '@/lib/live';
@@ -16,6 +17,7 @@ import HouseholdScreen from './(tabs)/household';
 import Home from './(tabs)/index';
 import Todos from './(tabs)/todos';
 import Approvals from './approvals';
+import StockUp from './stock-up';
 import Invite from './invite';
 import ManageLists from './lists';
 import Onboarding from './onboarding';
@@ -31,12 +33,14 @@ const SCREENS: Record<string, ComponentType> = {
   'shopping (as kid)': Shopping,
   todos: Todos,
   'todos (as kid)': Todos,
+  fridge: Fridge,
+  'fridge (as kid)': Fridge,
+  'stock-up': StockUp,
   approvals: Approvals,
   lists: ManageLists,
   household: HouseholdScreen,
   invite: Invite,
   profile: ProfileScreen,
-  'coming-soon': Fridge,
 };
 
 const me: Profile = { id: 'u1', display_name: 'Priya Sharma', avatar_url: null, color: '#5B8DEF' };
@@ -90,7 +94,23 @@ const todos: TodoData = {
     task('6', 'Water plants', { status: 'done', assignee_id: 'u3', done_at: at(30) }),
   ],
 };
+const fridgeItem = (id: string, name: string, category: string, daysLeft: number | null, extra: Partial<FridgeData['items'][number]> = {}) => ({
+  id, name, category, quantity: '', expires_on: daysLeft === null ? null : addDays(today(), daysLeft), status: 'active' as const,
+  added_by: 'u1', added_at: at(1000), finished_by: null, finished_at: null, ...extra,
+});
+const fridge: FridgeData = {
+  items: [
+    fridgeItem('f1', 'Spinach', 'Produce', -1),
+    fridgeItem('f2', 'Milk', 'Dairy & Eggs', 1, { quantity: 'half' }),
+    fridgeItem('f3', 'Chicken thighs', 'Meat & Seafood', 2),
+    fridgeItem('f4', 'Greek yogurt', 'Dairy & Eggs', 9),
+    fridgeItem('f5', 'Eggs', 'Dairy & Eggs', 18, { quantity: '8 left' }),
+    fridgeItem('f6', 'Mango chutney', 'Pantry', null),
+  ],
+  recent: [fridgeItem('f7', 'Strawberries', 'Produce', 1, { status: 'used', finished_by: 'u3', finished_at: at(90) })],
+};
 const SAMPLE_DATA: Record<string, unknown> = {
+  fridge_items: fridge,
   'grocery_lists,grocery_items': grocery,
   'todo_lists,tasks': todos,
   grocery_lists: { lists: grocery.lists },

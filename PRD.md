@@ -79,7 +79,25 @@ All features are built in the free phase. Switching to the paid account later mo
 - Views: by list; **"My tasks"** (assigned to me, across lists); **"Today / Overdue"**.
 - Kid behavior: can check off tasks assigned to them. Tasks a kid creates are marked **Pending** until an Adult approves or rejects them.
 
-### 5.3 Grocery Lists
+#### 5.2.1 Priority *(added 2026-11-29)*
+- Every task has a priority: **Urgent**, **High**, **Medium**, **Low**, or **none** (the default).
+- The four levels are fixed for everyone (not customizable per household), each with its own color, shown as a colored flag on the task row.
+- Set it in the task editor; quick-add stays fast (new tasks start with no priority).
+- **Sort order:** due date first (overdue and soonest at the top, undated last), then priority within the same date (Urgent → Low → none), then oldest first.
+- Kids see priorities but can't change them (kids can't edit tasks).
+
+#### 5.2.2 "New for you" badge *(added 2026-11-29)*
+- The **To-dos** tab in the bottom bar shows a red number badge: how many tasks assigned to me I haven't looked at yet.
+- A task counts as **new for me** when it's assigned to me and I haven't opened it since, and it got there by:
+  - someone else creating it with me as the assignee,
+  - someone else changing an existing task's assignee to me, or
+  - a repeating chore assigned to me coming back (the next occurrence after completion).
+- Tasks I create for myself, or assign to myself, never count.
+- **Clearing:** per task. A task stops being new when I tap it. Until then it shows a small dot in the list, so I can spot which ones are new.
+- Kids get the badge too, for tasks assigned to them.
+- Completed tasks never count. The badge updates live (no refresh needed).
+
+### 5.3 Shopping Lists (originally "Grocery Lists")
 - **Multiple stores / lists** per household (e.g., "Costco", "Trader Joe's", "Anywhere").
 - Item fields: name, **quantity + unit** (e.g., "2 lbs"), **note** ("the organic one"), category, added by.
 - **Auto-categorization by aisle** (Produce, Dairy, Meat & Seafood, Bakery, Frozen, Pantry, Snacks, Beverages, Household, Personal Care, Other). This uses a built-in keyword dictionary plus a per-household memory: if you move "oat milk" to Dairy once, it stays there.
@@ -117,22 +135,19 @@ Each user can toggle every notification type in Settings.
 
 ## 6. Design Direction
 
-**Clean & minimal, with color and sticky notes where they add meaning.**
-- Base: lots of whitespace, system font (SF Pro on iOS), neutral backgrounds, Apple Reminders-level tidiness.
-- **Color is meaningful, not decorative:** each member's personal color marks their assignments; expiry states use green, amber, and red; each list or store can have its own accent color.
-- **Sticky-note motif** in selected places:
-  - Home dashboard cards ("Today's tasks", "Expiring soon", "Grocery: 12 items") styled as soft, slightly rotated sticky notes.
-  - List and store tiles on the overview screens.
-  - Pending kid requests shown as a small sticky note "pinned" to an item.
+**Minimal and clean with small, meaningful pops of color (Todoist-style).** *(Updated 2026-11: sticky notes dropped.)*
+- Base: white/near-black backgrounds, system font, grouped lists, lots of whitespace.
+- One warm accent color for buttons, check-offs, selected pills and the active tab.
+- **Color is meaningful, not decorative:** due dates (red overdue, green today, orange tomorrow, purple this week), priority flags, list and aisle dots, member colors on assignments, fridge freshness (red/orange/green).
 - Full light and dark mode support.
 - Large tap targets and clear icons so younger kids can use it.
 
-### Navigation (tab bar on iOS, sidebar on wide web screens)
-1. **Home**: sticky-note dashboard (today's tasks, expiring soon, active grocery lists, pending approvals)
-2. **To-dos**
-3. **Grocery**
+### Navigation (bottom tab bar)
+1. **Home**: today, my tasks, shopping, expiring soon, approvals
+2. **To-dos** (with the "new for you" badge)
+3. **Shopping** *(renamed from Grocery, 2026-11-29: lists aren't only groceries)*
 4. **Fridge**
-5. **Household**: members, invites, settings, household switcher
+5. **Household**: members, invites, profile, household switcher
 
 ## 7. Data Model (initial sketch)
 
@@ -180,6 +195,22 @@ All tables carry `household_id` and are protected by RLS: you can only read or w
 | M5 | Ship to family (free) | Web deploy, family onboarding, feedback round |
 | M6 | Go native (paid) | Apple Developer account, Sign in with Apple, native push, TestFlight → App Store |
 
+### 9.1 Status and prioritized backlog *(as of 2026-11-29)*
+
+**Shipped:** M0; M1 (as "Shopping"); M2 except reminders; M3 core (inventory, freshness colors, suggested expiry, used up/tossed, shopping → fridge, Kid activity with Undo; waiting on its database update + deploy); web deploy to GitHub Pages.
+
+| Priority | Item | Why this order |
+|---|---|---|
+| **P0** | Finish M3 core: run fridge SQL, deploy | Already built; just needs to go live |
+| **P1** | "New for you" badge on To-dos (§5.2.2) | Makes assigning work to each other actually useful; needs a small database change |
+| **P1** | Task priority (§5.2.1) | Small, self-contained; pairs naturally with the badge work |
+| **P2** | Family onboarding (Google test users, invites, email sending service) | Real use surfaces the right next fixes |
+| **P2** | "Delete household" for the last admin | Small gap in M0 |
+| **P3** | Barcode scanning (fridge) | Nice speed-up; needs camera work on web and iPhone |
+| **P3** | Daily expiry alert + due-task reminders (email for now) | Needs an email service and a scheduled job |
+| **P4** | Offline-first (shopping with weak signal) | Larger change to how data syncs |
+| **Later** | Shared calendar, M6 native app | Per §10 and §4.1 |
+
 ## 10. Future (v2+)
 - **Shared calendar** (with Apple/Google Calendar sync)
 - Offline-first sync
@@ -193,6 +224,10 @@ All tables carry `household_id` and are protected by RLS: you can only read or w
 2. **App name:** "Fridge Door" is final.
 3. **Apple Developer account:** not yet. We build in a free phase first and add the account at publish time (§4.1, M6).
 4. **Expiry alert recipients:** Adults only.
+5. **Design:** minimal, Todoist-style color; sticky notes dropped (2026-11).
+6. **"Grocery" renamed "Shopping"** in the app (2026-11-29).
+7. **Task priority:** fixed 4 levels (Urgent/High/Medium/Low) + none; sorted by due date first, then priority (2026-11-29).
+8. **"New for you" badge:** counts tasks assigned to me by others, reassigned to me, and repeating chores coming back; clears per task when tapped (2026-11-29).
 
 ## 12. Open Questions
 None right now.

@@ -2,7 +2,7 @@
 
 Shared family to-dos, grocery lists and fridge inventory, built as one Expo app for iOS and the web. See [PRD.md](PRD.md) for the product plan.
 
-**Status:** sign-in, households, invites and roles (M0), shopping lists (M1) and to-dos (M2) are done. Fridge is a placeholder tab.
+**Status:** sign-in, households, invites and roles (M0), shopping lists (M1), to-dos (M2) and the fridge (M3, without barcode scanning or expiry alerts yet) are done.
 
 **Live web app:** https://preetika-sharma.github.io/fridge-door/ (deployed from `main` by GitHub Actions).
 
@@ -21,6 +21,8 @@ src/
     onboarding.tsx     create or join your first household
     join/[code].tsx    invite links
     item/[id].tsx      edit a shopping item
+    fridge-item/[id].tsx  edit a fridge item (expiry, used up, tossed)
+    stock-up.tsx       after shopping: move bought items into the fridge
     task/[id].tsx      edit a task (assignee, due date, repeat)
     approvals.tsx      approve kids' additions
     lists.tsx          create/rename/delete lists
@@ -100,5 +102,7 @@ npm run lint
 | Check off grocery items | ✓ | ✓ | |
 | Check off tasks | ✓ (any) | ✓ (any) | only tasks assigned to them |
 | Edit, delete, manage lists | ✓ | ✓ | |
+| Add / edit fridge items | ✓ | ✓ | |
+| Mark fridge items used up or tossed | ✓ | ✓ | ✓ (adults see it under Kid activity and can undo) |
 
 A household always keeps at least one admin, so the last admin has to promote someone else before they can leave. Invite codes are 6 characters, single use, and expire after 7 days.

@@ -35,6 +35,17 @@ export function isOverdue(iso: string | null) {
   return iso !== null && iso < today();
 }
 
+/** "just now", "5 min ago", "3 h ago", "2 days ago". */
+export function timeAgo(isoTimestamp: string) {
+  const minutes = Math.round((Date.now() - new Date(isoTimestamp).getTime()) / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? 'yesterday' : `${days} days ago`;
+}
+
 /** Due-date color: red overdue, green today, orange tomorrow, purple this week, none later. */
 export function dueColor(iso: string): 'red' | 'green' | 'orange' | 'purple' | null {
   const diff = Math.round((fromISODate(iso).getTime() - fromISODate(today()).getTime()) / 86_400_000);
